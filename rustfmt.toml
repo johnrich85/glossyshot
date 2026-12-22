@@ -1,0 +1,3 @@
+# Keep short struct literals on one line, e.g. `Blob { x: 0.5, y: 1.0, radius: 0.8, color: 0x22d3ee }`,
+# so tables of values read as tables. rustfmt's default (18 chars) splits nearly all of them over many lines.
+struct_lit_width = 60

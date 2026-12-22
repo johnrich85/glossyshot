@@ -1,0 +1,6 @@
+/target
+/dist
+.env
+/.idea
+.DS_Store
+/CLAUDE.local.md

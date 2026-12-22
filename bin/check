@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+# Formatting, lints and tests (≈ `composer check`), in Docker.
+set -e
+cd "$(dirname "$0")/.."
+docker compose run --rm -T rust sh -ec '
+  echo "→ fmt";    cargo fmt --check
+  echo "→ clippy"; cargo clippy --workspace --all-targets -- -D warnings
+  echo "→ test";   cargo test --workspace
+'
+echo "✓ all checks passed"

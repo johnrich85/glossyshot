@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+# Builds the Linux command (dist/glossyshot, static so it runs anywhere).
+set -e
+cd "$(dirname "$0")/.."
+docker compose run --rm -T rust sh -ec '
+  cargo build --release -p glossyshot-cli --target x86_64-unknown-linux-musl
+  mkdir -p dist
+  cp /target/x86_64-unknown-linux-musl/release/glossyshot dist/glossyshot
+'
+ls -lh dist/glossyshot

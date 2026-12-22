@@ -1,0 +1,6 @@
+# Pins the Rust version for everyone (≈ composer.json's "php" platform constraint, but rustup installs it).
+# Keep in step with the `FROM rust:<version>-bookworm` lines in docker/Dockerfile.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+targets = ["x86_64-unknown-linux-musl"]

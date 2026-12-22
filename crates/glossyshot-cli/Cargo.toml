@@ -1,0 +1,22 @@
+[package]
+name = "glossyshot-cli"
+description = "The `glossyshot` command: styles screenshots locally."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+homepage.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "glossyshot"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+serde_json.workspace = true
+glossyshot-core.workspace = true
+
+[lints]
+workspace = true

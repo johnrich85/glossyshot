@@ -1,0 +1,17 @@
+# The Rust toolchain. Not a server: bin/build and bin/check run commands in it.
+services:
+  rust:
+    build:
+      context: docker
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    working_dir: /app
+    volumes:
+      - .:/app
+      - cargo-registry:/usr/local/cargo/registry
+      - cargo-target:/target
+
+volumes:
+  cargo-registry: {}
+  cargo-target: {}
