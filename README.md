@@ -34,6 +34,17 @@ glossyshot --help                                          # every option
 
 ![Three app screenshots in browser windows, fanned out on a lagoon background](docs/images/fan.png)
 
+### Save a look
+
+```sh
+glossyshot --background berry --frame macos --save-profile blog   # save it, no image needed
+glossyshot app.png --profile blog                                 # use it
+glossyshot app.png --profile blog --tilt tilt_left                # use it, but change one thing
+```
+
+A profile called `default` is used whenever you don't name one, and `--profile none` ignores it. Profiles are small JSON files in
+`~/.config/glossyshot/profiles` (`%APPDATA%\glossyshot\profiles` on Windows), so you can edit, copy and share them.
+
 For exact values, pass a whole scene as JSON with `--scene`.
 
 **AI agents:** [skills/glossyshot/SKILL.md](skills/glossyshot/SKILL.md) teaches an agent to install and use it.
