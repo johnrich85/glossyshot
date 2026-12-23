@@ -27,9 +27,9 @@ file="glossyshot-$os-$arch"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 curl -fsSL "$base/$file" -o "$tmp/$file" || fail "could not download $base/$file"
-curl -fsSL "$base/SHA256SUMS" -o "$tmp/SHA256SUMS" || fail "could not download the checksums"
+curl -fsSL "$base/$file.sha256" -o "$tmp/$file.sha256" || fail "could not download the checksum"
 
-expected="$(awk -v file="$file" '$2 == file { print $1 }' "$tmp/SHA256SUMS")"
+expected="$(cut -d ' ' -f 1 "$tmp/$file.sha256")"
 if command -v sha256sum >/dev/null; then
     actual="$(sha256sum "$tmp/$file" | cut -d ' ' -f 1)"
 else

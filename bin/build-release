@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Tests, then builds the command for release, on the GitHub runner itself (no Docker). Run by .github/workflows/release.yml.
+#   bin/build-release <rust target>=<file name>...
+# Puts each file in out/ with its checksum beside it. File names must match install.sh and skills/glossyshot/SKILL.md.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+checksum() {
+  if command -v sha256sum > /dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d ' ' -f 1
+}
+
+cargo test --locked --workspace
+mkdir -p out
+for build in "$@"; do
+  target="${build%%=*}"
+  file="${build#*=}"
+  program=glossyshot
+  case "$target" in *windows*) program=glossyshot.exe ;; esac
+
+  rustup target add "$target"
+  cargo build --locked --release -p glossyshot-cli --target "$target"
+  cp "${CARGO_TARGET_DIR:-target}/$target/release/$program" "out/$file"
+  echo "$(checksum "out/$file")  $file" > "out/$file.sha256"
+done

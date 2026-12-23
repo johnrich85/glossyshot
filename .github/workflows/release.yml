@@ -1,6 +1,5 @@
 # Builds the `glossyshot` command for each platform and publishes a release. Runs when a version tag is pushed:
-#   git tag v0.1.0 && git push origin v0.1.0
-# File names must match install.sh and skills/glossyshot/SKILL.md.
+#   git tag v0.2.0 && git push origin v0.2.0
 name: Release
 
 on:
@@ -10,38 +9,26 @@ on:
 permissions:
   contents: write
 
+env:
+  GH_TOKEN: ${{ github.token }}
+
 jobs:
   build:
     strategy:
       matrix:
-        # builds: <target>=<file name>, space separated. Both Macs share a job, as free Mac runners can be scarce.
         include:
-          - { name: linux-x86_64, runner: ubuntu-24.04, builds: x86_64-unknown-linux-musl=glossyshot-linux-x86_64 }
-          - { name: linux-arm64, runner: ubuntu-24.04-arm, builds: aarch64-unknown-linux-musl=glossyshot-linux-arm64 }
-          - { name: macos, runner: macos-latest, builds: aarch64-apple-darwin=glossyshot-macos-arm64 x86_64-apple-darwin=glossyshot-macos-x86_64 }
-          - { name: windows, runner: windows-latest, builds: x86_64-pc-windows-msvc=glossyshot-windows-x86_64.exe }
-    name: build (${{ matrix.name }})
+          - { runner: ubuntu-24.04, build: x86_64-unknown-linux-musl=glossyshot-linux-x86_64 }
+          - { runner: ubuntu-24.04-arm, build: aarch64-unknown-linux-musl=glossyshot-linux-arm64 }
+          - { runner: windows-latest, build: x86_64-pc-windows-msvc=glossyshot-windows-x86_64.exe }
+    name: build (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
-    defaults:
-      run:
-        shell: bash
     steps:
       - uses: actions/checkout@v4
-      - run: cargo test --locked --workspace
-      - run: |
-          mkdir out
-          extension=""
-          if [ "$RUNNER_OS" = Windows ]; then extension=.exe; fi
-          for build in ${{ matrix.builds }}; do
-            target="${build%%=*}"
-            file="${build#*=}"
-            rustup target add "$target"
-            cargo build --locked --release -p glossyshot-cli --target "$target"
-            cp "target/$target/release/glossyshot$extension" "out/$file"
-          done
+      - run: bin/build-release ${{ matrix.build }}
+        shell: bash
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.name }}
+          name: ${{ matrix.runner }}
           path: out/
 
   publish:
@@ -52,7 +39,16 @@ jobs:
         with:
           path: out
           merge-multiple: true
-      - run: cd out && sha256sum * > SHA256SUMS
       - run: gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
-        env:
-          GH_TOKEN: ${{ github.token }}
+
+  # Adds the Mac files afterwards, as GitHub can run out of free Macs. If it does, re-run just this job.
+  # Builds both on an Intel Mac, because the ARM ones are the busiest.
+  macos:
+    needs: publish
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - run: bin/build-release aarch64-apple-darwin=glossyshot-macos-arm64 x86_64-apple-darwin=glossyshot-macos-x86_64
+      # Apple Silicon won't run a program without a valid signature. The linker adds one.
+      - run: codesign --verify --verbose out/glossyshot-macos-arm64
+      - run: gh release upload "$GITHUB_REF_NAME" out/* --clobber
